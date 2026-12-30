@@ -11,6 +11,7 @@ public class MovementPlayer : NetworkBehaviour
     private Renderer render;
 
     public override void OnNetworkSpawn() {
+
         base.OnNetworkSpawn();
 
         // Solo el servidor ejecuta este bloque
@@ -21,7 +22,7 @@ public class MovementPlayer : NetworkBehaviour
             transform.position = randomPos;
             
         }
-        ChangeColorRandom();
+        ChangeColorRandomRpc();
     }
 
     /*IEnumerator Start() {
@@ -31,6 +32,7 @@ public class MovementPlayer : NetworkBehaviour
             transform.position += Vector3.forward * 5;
         }
     }*/
+    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
@@ -45,7 +47,7 @@ public class MovementPlayer : NetworkBehaviour
         float h = Input.GetAxis("Horizontal");
         float v = Input.GetAxis("Vertical");
 
-        Vector3 direction = new Vector3(h, 0, v);
+        Vector3 direction = new Vector3(h, 0, v) * moveForce;
         //rb.AddForce(force, ForceMode.Force);
 
         if (direction.sqrMagnitude > 0.01f)
@@ -73,8 +75,9 @@ public class MovementPlayer : NetworkBehaviour
         transform.position = pos;
     }
 
-    private void ChangeColorRandom() {
+    public void ChangeColorRandomRpc() {
         if (render != null)
-            render.material.color = new Color(Random.value, Random.value, Random.value);
+            render.material.color = new Color(Random.value, 
+            Random.value, Random.value);
     }
 }

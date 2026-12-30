@@ -1,6 +1,6 @@
 using UnityEngine;
-using Unity.Necode;
-using UintyEngine.UI;
+using Unity.Netcode;
+using UnityEngine.UI;
 using TMPro;
 
 public class UIManager : MonoBehaviour
@@ -9,14 +9,18 @@ public class UIManager : MonoBehaviour
     public Button clientButton;
     public TMP_Text statusText;
     public TMP_Text playersText;
+    public Button colorButton;
+
+    private MovementPlayer miSumotoriScript;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         hostButton.onClick.AddListener(StartHost);
         hostButton.onClick.AddListener(StartClient);
+        colorButton.onClick.AddListener(ChangeColor);
         NetworkManager.Singleton.OnClientConnectedCallback += UpdatePlayers;
-        NetworkManager.Singleton.OnClientDisconnectedCallback += UpdatePlayers;
+        NetworkManager.Singleton.OnClientDisconnectCallback += UpdatePlayers;
     }
 
     // Update is called once per frame
@@ -36,10 +40,26 @@ public class UIManager : MonoBehaviour
     }
 
     void UpdatePlayers(ulong id) {
-        playersText.text = "Jugadores conectados: \n";
+        playersText.text = "Jugadores conectados:\n";
 
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList) {
-            playersText.text += "Cliente ID: " + clientId + "\n";
+            playersText.text += "Cliente ID: " + client.ClientId + "\n";
+        }
+
+        // Obtener el player local solo si aún no lo tenemos
+        if (miSumotoriScript == null && NetworkManager.Singleton.LocalClient != null &&
+                NetworkManager.Singleton.LocalClient.PlayerObject != null)
+        {
+            var playerObject = NetworkManager.Singleton.LocalClient.PlayerObject;
+            miSumotoriScript = playerObject.GetComponent<MovementPlayer>();
+        } 
+    }
+
+    void ChangeColor()
+    {
+        if (miSumotoriScript != null)
+        {
+            miSumotoriScript.ChangeColorRandomRpc();
         }
     }
 }
